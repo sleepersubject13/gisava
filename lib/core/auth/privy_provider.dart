@@ -12,9 +12,8 @@ final privyProvider = Provider<Privy>((ref) {
   return Privy.init(config: config);
 });
 
-
-final privyAuthStateProvider = FutureProvider((ref) async {
+final privyAuthStateProvider = StreamProvider<AuthState>((ref) {
   final privy = ref.watch(privyProvider);
 
-  return privy.getAuthState();
+  return privy.authStateStream;
 });
