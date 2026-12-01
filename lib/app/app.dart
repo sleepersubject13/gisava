@@ -1,19 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gisava/app/router/router_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class Gisava extends StatefulWidget {
+class Gisava extends ConsumerWidget {
   const Gisava({super.key});
-  @override
-  State<Gisava> createState() => _GisavaState();
-}
 
-class _GisavaState extends State<Gisava> {
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
       title: 'Gisava',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
-      home: Scaffold(appBar: AppBar(title: Text("Gisava"))),
+      debugShowCheckedModeBanner: true,
+      theme: ThemeData(),
+      routerConfig: router,
     );
   }
 }
