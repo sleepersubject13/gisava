@@ -1,176 +1,145 @@
 # GISAVA
 
-GISAVA is a non-custodial crypto savings app I'm building with Flutter and Solidity. The idea is to give users a simple way to save digital assets while keeping control of their funds through [embedded wallets](https://www.alchemy.com/dapps/best/embedded-wallets) and smart contracts.
+GISAVA is a non-custodial savings application built with Flutter and Solidity. Its goal is to make setting digital assets aside feel calm, clear, and approachable, while keeping users in control through embedded wallets and an open savings smart contract.
 
-Additionally, it is meant to demonstrate how to interract with deployed Smart Contracts directly from within a Flutter Application
+> **Disclaimer:** GISAVA is an experimental V1 project. Neither the mobile application nor the smart contract has undergone a third-party security audit. Do not use it to store, transfer, or manage real funds. Use Base Sepolia test network and test tokens only.
 
-The app uses [Privy](https://www.privy.io/) for authentication and embedded Ethereum wallets, with Base as its initial blockchain network.
+## Features in V1
 
-This is a personal project and an ongoing experiment. I'm using it to explore smart contract development, wallet infrastructure, and building a complete Web3 application.
+- **Authentication & Embedded Wallets:** Google sign-in and embedded Ethereum wallet creation through Privy (`privy_flutter`), preserving a single application-wide `Privy` instance.
+- **Home Dashboard:** Separate visibility into funds inside the GISAVA smart contract versus funds in the user's embedded wallet, paired with an accumulation mosaic visual and quick actions.
+- **Savings & Personal Goals:** Per-asset savings breakdown (ETH and configured ERC-20 tokens such as USDC) plus optional local personal targets stored on the device.
+- **Deposits & Withdrawals:** Custom numeric keypad with `BigInt` precision, gas-aware max calculation for native ETH, scoped ERC-20 approvals (exact deposit amount, never unlimited), fee estimates, and an explicit review step.
+- **Transaction Lifecycle & Activity:** Distinct tracking across preparation, approval, wallet authorization, submission, confirmation polling, reverts, and uncertain timeouts, with receipt reconciliation on refresh and Base Sepolia explorer links.
+- **Wallet Screen:** Address display, copy action, scannable QR code, network safety reminder, and Base Sepolia balances.
+- **Settings & Accessibility:** Light and dark themes, balance hiding, reduced-motion toggle, contextual help sheets, and an opt-in Development Preview mode for UI inspection without live contract data.
 
-> **Disclaimer:** GISAVA is an experimental project built for learning and exploration. It has not been audited and is not intended for production use. Do not use it to store, transfer, or manage real funds or digital assets. Use test networks and test tokens only. The software is provided as-is, without guarantees of security, reliability, or fitness for any particular purpose.
+## Built With
 
-## What's working
+- [Flutter](https://flutter.dev/) (Material 3)
+- [Riverpod](https://riverpod.dev/) (manually declared providers, no code generation)
+- [GoRouter](https://pub.dev/packages/go_router) (`StatefulShellRoute` + auth-aware redirects)
+- [Privy](https://www.privy.io/) (`privy_flutter` 0.11.0)
+- [web3dart](https://pub.dev/packages/web3dart) & `wallet` for Ethereum JSON-RPC and ABI encoding
+- [Solidity / Foundry](https://getfoundry.sh/) (`Gisava.sol`)
+- [Base Sepolia](https://www.base.org/) (chain ID `84532`)
 
-- Google sign-in through Privy.
-- Embedded Ethereum wallet creation and retrieval.
-- Base Sepolia RPC connectivity.
-- Fetching and displaying native ETH balances.
-- Wallet and authentication state management with Riverpod.
+## Architecture
 
-The savings contract and its integration with the app are still being developed.
-
-## Built with
-
-- [Flutter](https://flutter.dev/) for the mobile application.
-- [Riverpod](https://riverpod.dev/) for state management.
-- [GoRouter](https://pub.dev/packages/go_router) for navigation.
-- [Privy](https://www.privy.io/) for authentication and embedded wallets.
-- [Solidity](https://www.soliditylang.org/) for the savings smart contract.
-- [web3dart](https://pub.dev/packages/web3dart) for Ethereum JSON-RPC interactions.
-- [Base](https://www.base.org/) as the blockchain network.
-
-## Getting started
-
-### Requirements
-
-You'll need:
-
-- Flutter SDK and Dart SDK.
-- Android Studio with an Android emulator, or a physical Android device.
-- A Privy account.
-- Git.
-
-### Clone the repository
-
-```bash
-git clone https://github.com/sleepersubject13/gisava.git
-cd gisava
-```
-
-Install the dependencies:
-
-```bash
-flutter pub get
-```
-
-### Configure Privy
-
-GISAVA uses Privy for authentication and embedded wallet management. You'll need to create your own Privy application before running the app.
-
-1. Sign in to the [Privy Dashboard](https://dashboard.privy.io/).
-2. Create a new application.
-3. Open the application's settings and locate its API keys.
-4. Copy the **App ID** and **App Client ID**.
-
-#### Configure the Android client
-
-In your Privy application, add an Android mobile client.
-
-Use the following configuration:
-
-| Setting | Value |
-|---|---|
-| Client name | GISAVA Android |
-| Environment | Development |
-| App identifier | `com.gisava.app` |
-
-The app identifier must match the Android `applicationId` in `android/app/build.gradle.kts`.
-
-#### Enable Google login
-
-1. Open the authentication or login settings in the Privy Dashboard.
-2. Find Google under the OAuth login providers.
-3. Enable Google.
-4. Save your changes.
-
-The current development setup works without custom Google OAuth client credentials. If you choose to use your own credentials, configure them in the dashboard as well.
-
-#### Configure the redirect URL scheme
-
-GISAVA uses `gisava` as its Android OAuth redirect scheme.
-
-Add `gisava` to the allowed URL schemes in your Privy application settings.
-
-The Android project already includes the Privy redirect activity and its corresponding intent filter in the manifest. Keep these in place when changing the redirect configuration.
-
-### Configure environment variables
-
-Create a `.env.local` file in the project root:
-
-```dotenv
-PRIVY_APP_ID=your_privy_app_id
-PRIVY_APP_CLIENT_ID=your_privy_app_client_id
-```
-
-Replace the placeholder values with the credentials from your Privy Dashboard.
-
-The file is excluded from Git, so your credentials won't be committed accidentally. Never commit your actual credentials to the repository.
-
-### Run the app
-
-Once the setup is complete:
-
-```bash
-flutter run --verbose
-```
-
-The app currently connects to Base Sepolia. You'll need test ETH on Base Sepolia to experiment with blockchain transactions.
-
-## Running tests
-
-Run the test suite:
-
-```bash
-flutter test
-```
-
-Run static analysis:
-
-```bash
-flutter analyze
-```
-
-Build a debug APK:
-
-```bash
-flutter build apk --debug --verbose
-```
-
-## Project structure
-
-The code is organised by feature, with shared application infrastructure kept separate.
+GISAVA follows a feature-first Clean Architecture layout:
 
 ```text
 lib/
 ├── app/
-│   └── router/
+│   ├── app.dart                  # Root MaterialApp.router, themes, reduced-motion wrapper
+│   └── router/                   # GoRouter routes, auth redirects, refresh notifier
 ├── core/
-│   ├── auth/
-│   └── blockchain/
+│   ├── auth/                     # Single Privy instance and auth state stream provider
+│   ├── blockchain/               # NetworkConfig, GisavaContractAbi, error mapping, tx executor
+│   ├── formatting/               # BigInt-only TokenAmount parser & formatter
+│   ├── persistence/              # SharedPreferences provider (optional in tests)
+│   ├── theme/                    # GisavaColors, GisavaTypography, GisavaTheme, appearance state
+│   └── widgets/                  # GisavaMark, AccumulationMosaic, AmountKeypad, StatusBadge
 ├── features/
-│   ├── auth/
-│   └── wallet/
+│   ├── auth/                     # Google login, logout cleanup, splash & login screens
+│   ├── home/                     # AppShell (4 tabs) and HomeScreen dashboard
+│   ├── onboarding/               # Concise single-screen product introduction
+│   ├── savings/                  # Savings overview, deposits, withdrawals, local goals, preview repo
+│   ├── settings/                 # Preferences, network info, dev preview switcher, help screen
+│   ├── transactions/             # Local activity persistence, receipt reconciliation, ActivityScreen
+│   └── wallet/                   # Embedded wallet retrieval, balances, WalletScreen + QR
 └── main.dart
 ```
 
-- `app/` contains application-level configuration and routing.
-- `core/` contains shared infrastructure, including authentication and blockchain clients.
-- `features/` contains feature-specific presentation, domain, and data code.
+### Riverpod Conventions
 
-## What's next
+- Providers are declared manually (`Provider`, `NotifierProvider`, `AsyncNotifierProvider`, `StreamProvider`, `FutureProvider`) without `riverpod_generator`.
+- External SDKs (`Privy`, `Web3Client`, `SharedPreferences`) are isolated behind repository interfaces and providers.
+- Account-scoped state (`walletControllerProvider`, `savingsOverviewProvider`, `goalsControllerProvider`, `activityControllerProvider`) is invalidated and preview mode is reset on logout.
 
-- Integrate the GISAVA savings smart contract.
-- Support native ETH deposits and withdrawals.
-- Add ERC-20 token deposits and withdrawals.
-- Display transaction history.
-- Add Base Mainnet support.
-- Complete and verify the iOS setup.
+### Navigation Structure
 
-## Platforms
+- `/splash`: Initialization and recoverable startup error screen.
+- `/onboarding`: Single-screen product overview (accessible from login and settings).
+- `/login`: Google sign-in via Privy.
+- Main shell (`StatefulShellRoute.indexedStack`): `/` (Home), `/savings` (Savings), `/activity` (Activity), `/settings` (Settings).
+- Detail/action routes: `/wallet`, `/deposit`, `/withdraw`, `/help`.
 
-GISAVA targets Android and iOS. Android is currently the primary development and testing platform.
+### Theme & Typography
 
-## License
+- Warm Paper & Deep Forest light palette (`#F8F7F1`, `#183C32`, `#BCE58C`) and intentionally designed Night Forest dark palette (`#0E1814`, `#15231E`, `#BCE58C`) defined in `lib/core/theme/gisava_colors.dart`.
+- Bundled OFL fonts in `assets/fonts/`: `PlusJakartaSans` (UI & headings) and `JetBrainsMono` (addresses & hashes), with tabular numerals enabled on financial figures.
 
-No license has been added yet.
+## Smart Contract & Blockchain Integration
+
+### Network Configuration
+
+- Development network: **Base Sepolia** (`chainId: 84532`, RPC `https://sepolia.base.org`, Explorer `https://sepolia-explorer.base.org`).
+- Base Mainnet metadata is defined in `NetworkConfig`, with `mainnetEnabled: false` enforced during development.
+
+### ABI Location & Updating After Recompilation
+
+The compiled ABI lives at:
+
+```text
+assets/contracts/gisava.json
+```
+
+If `Gisava.sol` is modified and recompiled in the Foundry project (`forge build`), extract the updated `"abi"` array from `out/Gisava.sol/Gisava.json` into `assets/contracts/gisava.json` using the wrapper format:
+
+```json
+{
+  "contractName": "Gisava",
+  "abi": [ ... ]
+}
+```
+
+### Transaction Signing, Preparation, and Confirmation
+
+1. **Preparation (`BlockchainTransactionExecutor.prepareTransaction`):** Verifies the RPC chain ID (`84532`), fetches the pending nonce, estimates gas (with a 20% safety buffer), queries gas price, and checks that native ETH covers `value + estimatedMaxFee`.
+2. **ERC-20 Approval:** For token deposits where `allowance < amount`, `Web3SavingsRepository` first prepares and submits `approve(gisavaContract, amount)` scoped strictly to the deposit amount, awaits its receipt, and then proceeds to `depositToken`.
+3. **Signing (`PrivyEthereumTransactionSigner`):** Uses `EmbeddedEthereumWallet.provider.request(EthereumRpcRequest.ethSignTransaction(...))` via Privy. Private keys are never exported or stored locally.
+4. **Broadcasting & Confirmation:** Broadcasts the signed raw transaction through `Web3Client.sendRawTransaction` and polls `getTransactionReceipt` until confirmed, reverted, or timed out (recording every submitted transaction locally for later reconciliation).
+
+## Getting Started (WSL & Android)
+
+### Prerequisites
+
+- Flutter SDK (`3.50.1` / Dart `3.14.0` tested in WSL)
+- Android SDK / Emulator (on Windows or WSL)
+- A Privy application configured for Android (`com.gisava.app`, allowed redirect scheme `gisava`, Google OAuth enabled)
+
+### Environment Configuration
+
+Keep `.env` committed with empty keys and configure your local values in `.env.local` (git-ignored):
+
+```dotenv
+PRIVY_APP_ID=your_privy_app_id
+PRIVY_APP_CLIENT_ID=your_privy_app_client_id
+GISAVA_CONTRACT_ADDRESS=
+GISAVA_USDC_ADDRESS=
+GISAVA_USDC_DECIMALS=6
+```
+
+Leave `GISAVA_CONTRACT_ADDRESS` and `GISAVA_USDC_ADDRESS` empty until you deploy `Gisava.sol` (and any test token) to Base Sepolia. When unset, the app still connects to Base Sepolia for native wallet ETH balances and clearly indicates that the savings contract is not yet configured.
+
+### Running & Testing
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+dart format --output=none --set-exit-if-changed lib test
+flutter build apk --debug
+```
+
+### Using Development Preview Fixtures
+
+Open **Settings -> Development preview** to switch between simulated states (`New saver (0 balance)`, `Active saver (ETH + USDC)`, `Pending & failed activity`, `Network error state`) or `Live Base Sepolia`. Active preview scenarios display an unmistakable banner and never masquerade as live on-chain data.
+
+## Known Limitations
+
+- **Contract deployment pending:** `Gisava.sol` is compiled and integrated via `assets/contracts/gisava.json`, while `.env.local` does not yet specify a deployed Base Sepolia contract address.
+- **Activity history scope:** Because standard JSON-RPC nodes do not provide full indexed account history, the Activity tab displays transactions initiated from GISAVA on the local device and reconciles their on-chain receipts.
+- **Platform focus:** Android (`minSdk 28`, `compileSdk 35`) is the active build and test target for V1.
+- **Experimental status:** Requires external smart contract audit, deployed testnet/mainnet contracts, legal/privacy URLs, and Privy production review before real funds can be supported.
