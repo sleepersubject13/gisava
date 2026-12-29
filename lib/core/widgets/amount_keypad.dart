@@ -90,13 +90,14 @@ class _KeypadButton extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel,
       child: Material(
+        key: ValueKey('keypad_$symbol'),
         color: colors.surfaceMuted.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(GisavaRadii.md),
         child: InkWell(
           onTap: enabled ? onPressed : null,
           borderRadius: BorderRadius.circular(GisavaRadii.md),
           child: SizedBox(
-            height: 54,
+            height: 48,
             child: Center(
               child: isBackspace
                   ? Icon(

@@ -340,12 +340,13 @@ class _HomeContent extends ConsumerWidget {
               ),
             )
           else
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                border: Border.all(color: colors.border),
+                side: BorderSide(color: colors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   for (var i = 0; i < activities.take(3).length; i++) ...[
@@ -827,7 +828,7 @@ class _HomeErrorView extends StatelessWidget {
     final colors = context.gisavaColors;
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

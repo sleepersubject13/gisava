@@ -76,4 +76,5 @@ class ActivityController extends AsyncNotifier<List<ActivityRecord>> {
 final activityControllerProvider =
     AsyncNotifierProvider<ActivityController, List<ActivityRecord>>(
       ActivityController.new,
+      retry: (_, _) => null,
     );

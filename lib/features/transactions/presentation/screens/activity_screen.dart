@@ -172,12 +172,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       ),
                     )
                   else
-                    Container(
-                      decoration: BoxDecoration(
-                        color: colors.surface,
+                    Material(
+                      color: colors.surface,
+                      shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                        border: Border.all(color: colors.border),
+                        side: BorderSide(color: colors.border),
                       ),
+                      clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
                           for (var i = 0; i < filtered.length; i++) ...[

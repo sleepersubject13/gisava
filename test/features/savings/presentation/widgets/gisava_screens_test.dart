@@ -4,6 +4,7 @@ import 'package:gisava/app/app.dart';
 import 'package:gisava/core/auth/privy_provider.dart';
 import 'package:gisava/core/persistence/preferences_provider.dart';
 import 'package:gisava/core/theme/gisava_theme.dart';
+import 'package:gisava/core/widgets/amount_keypad.dart';
 import 'package:gisava/features/auth/presentation/screens/login_screen.dart';
 import 'package:gisava/features/home/presentation/screens/home_screen.dart';
 import 'package:gisava/features/savings/data/preview_savings_repository.dart';
@@ -59,6 +60,19 @@ void main() {
     );
   }
 
+  Future<void> pumpPreview(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  Finder keypadKey(String symbol) {
+    return find.descendant(
+      of: find.byType(AmountKeypad),
+      matching: find.byKey(ValueKey('keypad_$symbol')),
+    );
+  }
+
   testWidgets('LoginScreen renders welcome copy and Google sign-in action', (
     tester,
   ) async {
@@ -76,7 +90,7 @@ void main() {
       await tester.pumpWidget(
         wrapScreen(const HomeScreen(), scenario: PreviewScenario.zeroSavings),
       );
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
 
       expect(find.text('In GISAVA savings'), findsOneWidget);
       expect(find.text('In your embedded wallet'), findsOneWidget);
@@ -96,11 +110,12 @@ void main() {
           textScale: 1.35,
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
 
       expect(find.text('685 USDC'), findsOneWidget);
-      expect(find.text('320.5 USDC'), findsOneWidget);
       expect(find.text('Active savings'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('320.5 USDC'), 180);
+      expect(find.text('320.5 USDC'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -111,7 +126,7 @@ void main() {
     await tester.pumpWidget(
       wrapScreen(const HomeScreen(), scenario: PreviewScenario.networkError),
     );
-    await tester.pumpAndSettle();
+    await pumpPreview(tester);
 
     expect(find.text('We could not load your savings yet.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
@@ -126,12 +141,12 @@ void main() {
           scenario: PreviewScenario.activeSaver,
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
 
       // Enter 500 USDC (exceeds 320.5 USDC wallet balance)
-      await tester.tap(find.text('5'));
-      await tester.tap(find.text('0'));
-      await tester.tap(find.text('0'));
+      await tester.tap(keypadKey('5'));
+      await tester.tap(keypadKey('0'));
+      await tester.tap(keypadKey('0'));
       await tester.pumpAndSettle();
 
       expect(
@@ -140,11 +155,11 @@ void main() {
       );
 
       // Clear and enter 25 USDC
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
-      await tester.tap(find.byIcon(Icons.backspace_outlined));
-      await tester.tap(find.text('2'));
-      await tester.tap(find.text('5'));
+      await tester.tap(keypadKey('<'));
+      await tester.tap(keypadKey('<'));
+      await tester.tap(keypadKey('<'));
+      await tester.tap(keypadKey('2'));
+      await tester.tap(keypadKey('5'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Review approval & deposit'));
@@ -164,11 +179,11 @@ void main() {
           scenario: PreviewScenario.activeSaver,
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
 
-      await tester.tap(find.text('9'));
-      await tester.tap(find.text('0'));
-      await tester.tap(find.text('0'));
+      await tester.tap(keypadKey('9'));
+      await tester.tap(keypadKey('0'));
+      await tester.tap(keypadKey('0'));
       await tester.pumpAndSettle();
 
       expect(
@@ -176,6 +191,7 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.ensureVisible(find.text('Max'));
       await tester.tap(find.text('Max'));
       await tester.pumpAndSettle();
 
@@ -204,31 +220,45 @@ void main() {
           child: const Gisava(),
         ),
       );
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
 
       // Navigate to Savings tab
       await tester.tap(find.text('Savings'));
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
       expect(find.text('Saved by asset'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Personal goals'), 200);
       expect(find.text('Personal goals'), findsOneWidget);
 
       // Navigate to Activity tab
       await tester.tap(find.text('Activity'));
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
       expect(find.text('Added to savings'), findsWidgets);
 
-      // Navigate to Settings tab and open Help
+      // Navigate to Settings tab
       await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
+      await pumpPreview(tester);
       expect(find.text('Appearance'), findsOneWidget);
-
-      await tester.pumpWidget(wrapScreen(const SavingsScreen()));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(wrapScreen(const ActivityScreen()));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(wrapScreen(const WalletScreen()));
-      await tester.pumpAndSettle();
-      expect(find.text('Receive assets'), findsOneWidget);
     },
   );
+
+  testWidgets('WalletScreen displays address, QR code, and balances', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrapScreen(const WalletScreen()));
+    await pumpPreview(tester);
+    expect(find.text('Receive assets'), findsOneWidget);
+    expect(find.text('Copy address'), findsOneWidget);
+  });
+
+  testWidgets('SavingsScreen and ActivityScreen render standalone states', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrapScreen(const SavingsScreen()));
+    await pumpPreview(tester);
+    expect(find.text('Saved by asset'), findsOneWidget);
+
+    await tester.pumpWidget(wrapScreen(const ActivityScreen()));
+    await pumpPreview(tester);
+    expect(find.text('Activity'), findsOneWidget);
+  });
 }

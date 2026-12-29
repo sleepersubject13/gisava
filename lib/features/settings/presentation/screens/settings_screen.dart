@@ -38,12 +38,13 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             _SectionHeader(title: 'Account & wallet'),
             const SizedBox(height: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                border: Border.all(color: colors.border),
+                side: BorderSide(color: colors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   ListTile(
@@ -89,12 +90,13 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             _SectionHeader(title: 'Preferences'),
             const SizedBox(height: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                border: Border.all(color: colors.border),
+                side: BorderSide(color: colors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   Padding(
@@ -174,6 +176,7 @@ class SettingsScreen extends ConsumerWidget {
                       StatusBadge(
                         label: '${config.networkName} (${config.chainId})',
                         tone: StatusTone.neutral,
+                        icon: Icons.hub_outlined,
                         compact: true,
                       ),
                     ],
@@ -220,12 +223,13 @@ class SettingsScreen extends ConsumerWidget {
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                border: Border.all(color: colors.border),
+                side: BorderSide(color: colors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   for (var i = 0; i < PreviewScenario.values.length; i++) ...[
@@ -244,12 +248,13 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             _SectionHeader(title: 'Support & about'),
             const SizedBox(height: 10),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surface,
+            Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(GisavaRadii.lg),
-                border: Border.all(color: colors.border),
+                side: BorderSide(color: colors.border),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   ListTile(
